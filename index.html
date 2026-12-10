@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSTK · 男丝袜 NFT — 链上生成艺术</title>
+<meta name="description" content="MSTK 男丝袜 NFT — 完全由以太坊链上数据驱动的生成艺术藏品。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 背景光晕 -->
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<!-- 顶部导航 -->
+<header class="nav">
+  <a class="brand" href="#top">
+    <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <path d="M13 6h14l-2 18-5 4-5-4L13 6Z" stroke="#00D4FF" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M20 28v6M14 34h12" stroke="#00D4FF" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="20" cy="16" r="3" fill="#00D4FF"/>
+    </svg>
+    <span>MSTK<span class="brand-dim">/男丝袜</span></span>
+  </a>
+  <div class="nav-right">
+    <div class="chain-status" id="chainStatus">
+      <span class="status-dot"></span>
+      <span id="chainStatusText">连接链上...</span>
+    </div>
+    <button class="btn btn-wallet" id="connectBtn" onclick="connectWallet()">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/></svg>
+      <span id="connectBtnText">连接钱包</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="eyebrow-line"></span> FULLY ON-CHAIN GENERATIVE ART</div>
+      <h1 class="hero-title">男性美学<span class="accent">·</span><br>链上永久收藏</h1>
+      <p class="hero-sub">8,888 件由以太坊实时区块数据铸造的男丝袜生成艺术。<br>每一件的配色、纹理与光效，都源自独一无二链上基因。</p>
+      <div class="hero-actions">
+        <a href="#mint" class="btn btn-primary btn-lg">
+          开始铸造
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#collection" class="btn btn-ghost btn-lg">浏览合集</a>
+      </div>
+      <div class="hero-stats" id="heroStats">
+        <div class="hero-stat"><span class="hs-value" id="hsSupply">8,888</span><span class="hs-label">发行总量</span></div>
+        <div class="hs-divider"></div>
+        <div class="hero-stat"><span class="hs-value" id="hsMinted">—</span><span class="hs-label">链上区块高度</span></div>
+        <div class="hs-divider"></div>
+        <div class="hero-stat"><span class="hs-value" id="hsChain">ETH</span><span class="hs-label">主网 · ChainID 1</span></div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="nft-showcase">
+        <div class="showcase-glow"></div>
+        <div class="nft-frame" id="heroNFT">
+          <!-- SVG 动态注入 -->
+        </div>
+        <div class="nft-badge"><span class="badge-dot"></span> LIVE · 链上生成</div>
+      </div>
+      <div class="float-card float-card-1">
+        <span class="fc-label">当前区块</span>
+        <span class="fc-value" id="floatBlock">#—</span>
+      </div>
+      <div class="float-card float-card-2">
+        <span class="fc-label">GAS</span>
+        <span class="fc-value" id="floatGas">— Gwei</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 链上数据滚动条 -->
+  <div class="ticker">
+    <div class="ticker-track" id="tickerTrack">
+      <span class="ticker-item">ETHEREUM MAINNET <b>LIVE</b></span>
+      <span class="ticker-sep">◆</span>
+      <span class="ticker-item">最新区块 <b id="tickBlock">—</b></span>
+      <span class="ticker-sep">◆</span>
+      <span class="ticker-item">GAS <b id="tickGas">—</b></span>
+      <span class="ticker-sep">◆</span>
+      <span class="ticker-item">24H 交易 <b id="tickTx">—</b></span>
+      <span class="ticker-sep">◆</span>
+      <span class="ticker-item">全网算力难度 <b id="tickDiff">—</b></span>
+      <span class="ticker-sep">◆</span>
+      <span class="ticker-item">MSTK 供应上限 <b>8,888</b></span>
+      <span class="ticker-sep">◆</span>
+    </div>
+  </div>
+
+  <!-- 实时链上数据面板 -->
+  <section class="section" id="data">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">ON-CHAIN DATA</div>
+        <h2 class="section-title">实时链上数据</h2>
+        <p class="section-desc">以下数据实时取自以太坊公共节点与区块浏览器 API，非模拟数据。</p>
+      </div>
+      <div class="data-source">
+        <span class="source-dot"></span>
+        <span>数据源</span>
+        <code>ethereum-rpc.publicnode.com</code>
+        <code>api.blockchair.com</code>
+      </div>
+    </div>
+
+    <div class="data-grid">
+      <div class="data-card">
+        <div class="dc-top"><span class="dc-icon">▦</span><span class="dc-title">最新区块高度</span></div>
+        <div class="dc-value" id="dcBlock">—</div>
+        <div class="dc-foot"><span class="dc-live">● LIVE</span><span>每 12 秒更新</span></div>
+      </div>
+      <div class="data-card">
+        <div class="dc-top"><span class="dc-icon">⛽</span><span class="dc-title">当前 Gas 价格</span></div>
+        <div class="dc-value" id="dcGas">—</div>
+        <div class="dc-foot"><span>Wei / Gwei</span><span id="dcGasUsd">实时</span></div>
+      </div>
+      <div class="data-card">
+        <div class="dc-top"><span class="dc-icon">⇄</span><span class="dc-title">24H 链上交易</span></div>
+        <div class="dc-value" id="dcTx">—</div>
+        <div class="dc-foot"><span>Blockchair API</span><span class="dc-live">● SYNC</span></div>
+      </div>
+      <div class="data-card">
+        <div class="dc-top"><span class="dc-icon">◈</span><span class="dc-title">你的地址余额</span></div>
+        <div class="dc-value" id="dcBalance">—</div>
+        <div class="dc-foot"><span id="dcAddr">连接钱包后显示</span><span>ETH</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 合集 -->
+  <section class="section" id="collection">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">THE COLLECTION</div>
+        <h2 class="section-title">六大稀有款式</h2>
+        <p class="section-desc">链上基因决定款式。每一件都独一无二，永不重复。</p>
+      </div>
+      <div class="section-count">6 <span>/ 6 STYLES</span></div>
+    </div>
+    <div class="collection-grid" id="collectionGrid">
+      <!-- JS 注入 -->
+    </div>
+  </section>
+
+  <!-- 铸造台 -->
+  <section class="section mint-section" id="mint">
+    <div class="mint-panel">
+      <div class="mint-preview">
+        <div class="mint-preview-label">铸造预览 · REAL-TIME</div>
+        <div class="nft-frame nft-frame-lg" id="mintNFT"></div>
+        <div class="preview-hash">DNA <code id="previewDNA">等待链上数据...</code></div>
+      </div>
+      <div class="mint-control">
+        <div class="section-kicker">MINT STATION</div>
+        <h2 class="mint-title">铸造你的<br><span class="accent">男丝袜 NFT</span></h2>
+        <p class="mint-desc">基因由当前真实区块号、时间戳与你的钱包地址共同决定。点击铸造，即刻生成属于你的链上藏品。</p>
+
+        <div class="mint-meta">
+          <div class="mm-row"><span>铸造价格</span><b>0.001 ETH</b></div>
+          <div class="mm-row"><span>发行总量</span><b>8,888</b></div>
+          <div class="mm-row"><span>区块链</span><b>Ethereum Mainnet</b></div>
+          <div class="mm-row"><span>标准</span><b>ERC-721</b></div>
+        </div>
+
+        <button class="btn btn-primary btn-mint" id="mintBtn" onclick="mintNFT()">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+          <span id="mintBtnText">铸造 NFT</span>
+        </button>
+        <div class="mint-note" id="mintNote">
+          <span class="note-dot"></span>
+          演示模式：合约待部署，铸造结果由真实链上数据锚定生成
+        </div>
+
+        <div class="owned-area" id="ownedArea" style="display:none">
+          <div class="owned-title">你的藏品 <span id="ownedCount">0</span></div>
+          <div class="owned-grid" id="ownedGrid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 技术说明 -->
+  <section class="section tech-section">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker">HOW IT WORKS</div>
+        <h2 class="section-title">技术架构</h2>
+        <p class="section-desc">基于 public-apis 区块链分类中的公开 API 构建。</p>
+      </div>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-num">01</div>
+        <h3>链上数据读取</h3>
+        <p>通过公共 JSON-RPC 节点调用 <code>eth_blockNumber</code>、<code>eth_gasPrice</code>、<code>eth_getBalance</code>，获取实时主网状态。</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-num">02</div>
+        <h3>基因派生</h3>
+        <p>将区块号、时间戳与钱包地址做 Keccak256 哈希，派生出每件 NFT 的唯一 DNA，决定款式、纹理与光效。</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-num">03</div>
+        <h3>链上生成艺术</h3>
+        <p>SVG 图像与 JSON 元数据完全由 Solidity 合约链上生成，Base64 编码后存入 <code>tokenURI</code>，无需 IPFS。</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-num">04</div>
+        <h3>ERC-721 合约</h3>
+        <p>自包含智能合约，支持铸造、空投、转移、授权与收入提取，最大供应 8,888 件。</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="brand"><span>MSTK<span class="brand-dim">/男丝袜</span></span></div>
+    <p>链上生成艺术 · 数据来自 Ethereum Mainnet · 仅供技术演示</p>
+    <div class="footer-links">
+      <a href="https://github.com/public-apis/public-apis#blockchain" target="_blank" rel="noopener">public-apis</a>
+      <a href="https://ethereum.org/en/developers/docs/apis/json-rpc/" target="_blank" rel="noopener">JSON-RPC 文档</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.ethers.io/lib/ethers-5.7.2.umd.min.js" crossorigin="anonymous"></script>
+<script src="app.js"></script>
+</body>
+</html>
